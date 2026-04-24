@@ -1,0 +1,51 @@
+# Git
+.git
+.gitignore
+.github
+
+# Documentation
+*.md
+PLAN.md
+SUMMARY.md
+IMPROVEMENTS_PLAN.md
+ISSUES_AND_ANTI_PATTERNS.md
+REFACTORING_SUMMARY.md
+CHANGES.md
+docs/ARCHITECTURE.md
+docs/MIDDLEWARE.md
+docs/LINTING.md
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+*~
+
+# Build artifacts
+bin/
+*.out
+coverage.out
+main
+
+# Development files
+.env
+.env.local
+.env.example
+
+# Tests
+*_test.go
+tests/
+
+# CI/CD
+.github/
+.golangci.yml
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Misc
+scripts/
+Makefile

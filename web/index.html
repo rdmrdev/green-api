@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Green API</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23499C54'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='white' font-family='Arial, sans-serif' font-weight='bold'>G</text></svg>" type="image/svg+xml">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif;
+            background: #1E1E1E;
+            min-height: 100vh;
+            padding: 0;
+            color: #D4D4D4;
+        }
+        .container {
+            max-width: 100%;
+            height: 100vh;
+            margin: 0;
+            background: #1E1E1E;
+            display: flex;
+            flex-direction: column;
+        }
+        /* Toolbar верхний */
+        .toolbar {
+            background: #2D2D30;
+            border-bottom: 1px solid #1E1E1E;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 1px 0 rgba(0,0,0,0.5);
+        }
+        .toolbar-title {
+            color: #CCCCCC;
+            font-size: 13px;
+            font-weight: 500;
+            flex: 1;
+        }
+        .toolbar-icon {
+            width: 16px;
+            height: 16px;
+            background: #499C54;
+            border-radius: 2px;
+            margin-right: 6px;
+            display: inline-block;
+        }
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            flex: 1;
+            overflow: hidden;
+        }
+        .left-panel {
+            background: #252526;
+            padding: 0;
+            border-right: 1px solid #1E1E1E;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        .right-panel {
+            background: #1E1E1E;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .panel-header {
+            background: #2D2D30;
+            padding: 8px 12px;
+            font-size: 12px;
+            color: #CCCCCC;
+            font-weight: 500;
+            border-bottom: 1px solid #1E1E1E;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 32px;
+        }
+        .section {
+            margin: 0;
+            padding: 16px;
+            background: #252526;
+            border-bottom: 1px solid #1E1E1E;
+        }
+        .section-title {
+            font-size: 12px;
+            color: #9CDCFE;
+            margin-bottom: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 6px 8px;
+            margin: 6px 0;
+            background: #1E1E1E;
+            border: 1px solid #3E3E42;
+            border-radius: 3px;
+            font-size: 13px;
+            color: #D4D4D4;
+            font-family: 'JetBrains Mono', 'Consolas', 'Monaco', monospace;
+            transition: all 0.2s;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #007ACC;
+            background: #1E1E1E;
+        }
+        input::placeholder, textarea::placeholder {
+            color: #6A6A6A;
+        }
+        button {
+            width: 100%;
+            padding: 6px 12px;
+            margin: 4px 0;
+            background: #0E639C;
+            color: #FFFFFF;
+            border: 1px solid #007ACC;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        button:hover {
+            background: #1177BB;
+            border-color: #1177BB;
+        }
+        button:active {
+            background: #005A9E;
+        }
+        .clear-btn {
+            padding: 4px 10px;
+            font-size: 11px;
+            background: transparent;
+            color: #CCCCCC;
+            border: none;
+            width: auto;
+            margin: 0;
+        }
+        .clear-btn:hover {
+            background: #3E3E42;
+            color: #FFFFFF;
+        }
+        #response {
+            flex: 1;
+            font-family: 'JetBrains Mono', 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            background: #1E1E1E;
+            color: #D4D4D4;
+            padding: 12px;
+            border: none;
+            resize: none;
+            overflow-y: auto;
+        }
+        #response:focus {
+            outline: none;
+        }
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+        
+        /* Скроллбар в стиле JetBrains */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1E1E1E;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #424242;
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4E4E4E;
+        }
+        
+        /* Адаптив для планшетов */
+        @media (max-width: 1024px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+            .left-panel {
+                border-right: none;
+                border-bottom: 1px solid #1E1E1E;
+                max-height: 50vh;
+            }
+            .right-panel {
+                min-height: 50vh;
+            }
+        }
+        
+        /* Адаптив для мобильных */
+        @media (max-width: 768px) {
+            .toolbar {
+                padding: 6px 12px;
+            }
+            .toolbar-title {
+                font-size: 12px;
+            }
+            .section {
+                padding: 12px;
+            }
+            .btn-group {
+                grid-template-columns: 1fr;
+            }
+            input, textarea, button {
+                font-size: 14px;
+            }
+            #response {
+                font-size: 11px;
+            }
+        }
+        
+        /* Адаптив для очень узких экранов */
+        @media (max-width: 480px) {
+            .section {
+                padding: 10px;
+            }
+            button {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="toolbar">
+            <span class="toolbar-icon"></span>
+            <span class="toolbar-title">Green API</span>
+        </div>
+        
+        <div class="layout">
+            <!-- Левая панель: формы и кнопки -->
+            <div class="left-panel">
+                <div class="panel-header">API Configuration</div>
+                
+                <div class="section">
+                    <div class="section-title">Connection Parameters</div>
+                    <input type="text" id="idInstance" placeholder="idInstance">
+                    <input type="text" id="apiTokenInstance" placeholder="apiTokenInstance">
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Instance Methods</div>
+                    <div class="btn-group">
+                        <button onclick="getSettings()">getSettings</button>
+                        <button onclick="getStateInstance()">getStateInstance</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Send Message</div>
+                    <input type="text" id="chatId" placeholder="chatId (79001234567@c.us)">
+                    <textarea id="message" placeholder="Message text" rows="3"></textarea>
+                    <button onclick="sendMessage()">Send Message</button>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Send File</div>
+                    <input type="text" id="chatIdFile" placeholder="chatId (79001234567@c.us)">
+                    <input type="text" id="urlFile" placeholder="File URL">
+                    <button onclick="sendFileByUrl()">Send File</button>
+                </div>
+            </div>
+
+            <!-- Правая панель: ответ -->
+            <div class="right-panel">
+                <div class="panel-header">
+                    API Response
+                    <button class="clear-btn" onclick="document.getElementById('response').value = ''">Clear</button>
+                </div>
+                <textarea id="response" readonly placeholder="API response will be displayed here..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function validateAuth() {
+            const idInstance = document.getElementById('idInstance').value;
+            const apiToken = document.getElementById('apiTokenInstance').value;
+            
+            if (!idInstance || !apiToken) {
+                document.getElementById('response').value = 'Ошибка: заполните idInstance и apiTokenInstance';
+                return false;
+            }
+            return true;
+        }
+
+        function handleError(error) {
+            console.error('Error:', error);
+            document.getElementById('response').value = `Ошибка: ${error.message || error}`;
+        }
+
+        function handleResponse(response) {
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            return response.json();
+        }
+
+        function getSettings() {
+            if (!validateAuth()) return;
+            
+            const data = {
+                idInstance: document.getElementById('idInstance').value,
+                apiTokenInstance: document.getElementById('apiTokenInstance').value
+            };
+            fetch('/api/getSettings', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            })
+            .then(handleResponse)
+            .then(data => {
+                document.getElementById('response').value = JSON.stringify(data, null, 2);
+            })
+            .catch(handleError);
+        }
+
+        function getStateInstance() {
+            if (!validateAuth()) return;
+            
+            const data = {
+                idInstance: document.getElementById('idInstance').value,
+                apiTokenInstance: document.getElementById('apiTokenInstance').value
+            };
+            fetch('/api/getStateInstance', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            })
+            .then(handleResponse)
+            .then(data => {
+                document.getElementById('response').value = JSON.stringify(data, null, 2);
+            })
+            .catch(handleError);
+        }
+
+        function sendMessage() {
+            if (!validateAuth()) return;
+            
+            const chatId = document.getElementById('chatId').value;
+            const message = document.getElementById('message').value;
+            
+            if (!chatId || !message) {
+                document.getElementById('response').value = 'Ошибка: заполните chatId и message';
+                return;
+            }
+            
+            const data = {
+                idInstance: document.getElementById('idInstance').value,
+                apiTokenInstance: document.getElementById('apiTokenInstance').value,
+                chatId: chatId,
+                message: message
+            };
+            fetch('/api/sendMessage', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            })
+            .then(handleResponse)
+            .then(data => {
+                document.getElementById('response').value = JSON.stringify(data, null, 2);
+            })
+            .catch(handleError);
+        }
+
+        function sendFileByUrl() {
+            if (!validateAuth()) return;
+            
+            const chatId = document.getElementById('chatIdFile').value;
+            const urlFile = document.getElementById('urlFile').value;
+            
+            if (!chatId || !urlFile) {
+                document.getElementById('response').value = 'Ошибка: заполните chatId и urlFile';
+                return;
+            }
+            
+            const fileName = urlFile.split('/').pop().split('?')[0];
+            
+            const data = {
+                idInstance: document.getElementById('idInstance').value,
+                apiTokenInstance: document.getElementById('apiTokenInstance').value,
+                chatId: chatId,
+                urlFile: urlFile,
+                fileName: fileName
+            };
+            fetch('/api/sendFileByUrl', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            })
+            .then(handleResponse)
+            .then(data => {
+                document.getElementById('response').value = JSON.stringify(data, null, 2);
+            })
+            .catch(handleError);
+        }
+    </script>
+</body>
+</html>

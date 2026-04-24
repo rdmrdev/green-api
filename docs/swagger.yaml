@@ -1,0 +1,189 @@
+basePath: /api
+host: localhost:8080
+info:
+  contact:
+    email: support@example.com
+    name: API Support
+  description: |-
+    REST API для работы с GREEN-API WhatsApp сервисом
+    Поддерживает отправку сообщений, файлов и получение статуса инстансов
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  title: Green API Test
+  version: "1.0"
+paths:
+  /getSettings:
+    post:
+      consumes:
+      - application/json
+      description: Получить настройки WhatsApp инстанса GREEN-API
+      parameters:
+      - description: Credentials
+        in: body
+        name: request
+        required: true
+        schema:
+          properties:
+            apiTokenInstance:
+              type: string
+            idInstance:
+              type: string
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Получить настройки инстанса
+      tags:
+      - settings
+  /getStateInstance:
+    post:
+      consumes:
+      - application/json
+      description: Получить текущий статус WhatsApp инстанса GREEN-API
+      parameters:
+      - description: Credentials
+        in: body
+        name: request
+        required: true
+        schema:
+          properties:
+            apiTokenInstance:
+              type: string
+            idInstance:
+              type: string
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Получить статус инстанса
+      tags:
+      - state
+  /sendFileByUrl:
+    post:
+      consumes:
+      - application/json
+      description: Отправить файл по URL в WhatsApp чат через GREEN-API
+      parameters:
+      - description: File request
+        in: body
+        name: request
+        required: true
+        schema:
+          properties:
+            apiTokenInstance:
+              type: string
+            chatId:
+              type: string
+            fileName:
+              type: string
+            idInstance:
+              type: string
+            urlFile:
+              type: string
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Отправить файл по URL
+      tags:
+      - files
+  /sendMessage:
+    post:
+      consumes:
+      - application/json
+      description: Отправить текстовое сообщение в WhatsApp чат через GREEN-API
+      parameters:
+      - description: Message request
+        in: body
+        name: request
+        required: true
+        schema:
+          properties:
+            apiTokenInstance:
+              type: string
+            chatId:
+              type: string
+            idInstance:
+              type: string
+            message:
+              type: string
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Отправить текстовое сообщение
+      tags:
+      - messages
+schemes:
+- http
+- https
+swagger: "2.0"
